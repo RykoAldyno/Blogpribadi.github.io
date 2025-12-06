@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Riko's Blog</title>
+<meta name="description" content="Blog pribadi modern — catatan, tutorial, proyek. Single-file, siap GitHub Pages."/>
+<style>
+:root{
+  --bg:#0b1020; --card:rgba(255,255,255,0.04); --muted:#98a4b3; --accent1:#7c5cff; --accent2:#4ade80;
+  --glass: rgba(255,255,255,0.03); --radius:14px; --text:#e6eef8; --glass-strong: rgba(255,255,255,0.06);
+  --maxw:1100px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+a{color:inherit}
+.container{max-width:var(--maxw);margin:24px auto;padding:0 18px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;backdrop-filter:blur(6px);background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#02111a}
+.title{font-size:18px;margin:0}
+.subtitle{color:var(--muted);font-size:13px}
+
+/* nav/control */
+.controls{display:flex;gap:10px;align-items:center}
+.btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:10px;color:var(--text);cursor:pointer}
+.btn.ghost{background:transparent}
+.icon{font-size:16px}
+
+/* hero */
+.hero{display:flex;gap:18px;align-items:center;justify-content:space-between;margin-top:18px;padding:22px;border-radius:16px;background:
+ linear-gradient(135deg, rgba(124,92,255,0.08), rgba(74,222,128,0.02));box-shadow:0 8px 40px rgba(0,0,0,0.5)}
+.hero-left h1{margin:0;font-size:28px}
+.hero-left p{color:var(--muted);margin-top:8px}
+
+/* layout */
+main{display:grid;grid-template-columns:1fr 320px;gap:22px;margin-top:20px}
+@media(max-width:980px){main{grid-template-columns:1fr} .hero{flex-direction:column}}
+
+.list{display:grid;gap:14px}
+.post{display:flex;gap:12px;padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);transition:transform .18s,box-shadow .18s;align-items:flex-start}
+.post:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,0.45)}
+.thumb{width:160px;height:110px;border-radius:10px;object-fit:cover;flex:0 0 160px}
+.post-body h3{margin:0}
+.meta{color:var(--muted);font-size:13px;margin-top:6px}
+.excerpt{color:var(--muted);margin-top:8px;line-height:1.45}
+
+/* sidebar */
+.card{background:var(--card);padding:12px;border-radius:12px}
+.search input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+.cats{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cat{padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent;color:var(--muted)}
+.cat.active{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#02111a;font-weight:700}
+
+/* modal reader */
+.reader{position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.6),rgba(2,6,23,0.9));display:none;align-items:center;justify-content:center;padding:20px;z-index:90}
+.reader.show{display:flex}
+.reader-inner{width:100%;max-width:980px;background:var(--card);border-radius:12px;padding:18px;max-height:92vh;overflow:auto;position:relative}
+.reader-inner img{width:100%;border-radius:10px}
+.reader h2{margin-top:8px}
+.reader .post-actions{display:flex;gap:8px;margin-top:10px;align-items:center}
+
+/* comments */
+.comments{margin-top:16px}
+.comment{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;margin-bottom:8px}
+
+/* progress bar */
+.progress-wrap{position:fixed;left:0;right:0;top:0;height:4px;background:transparent;z-index:100}
+.progress{height:4px;background:linear-gradient(90deg,var(--accent1),var(--accent2));width:0;transition:width .08s linear}
+
+/* back to top */
+.fab{position:fixed;right:18px;bottom:18px;width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:#02111a;cursor:pointer;box-shadow:0 12px 40px rgba(2,6,23,0.5);transform:translateY(40px);opacity:0;transition:all .25s}
+.fab.show{transform:none;opacity:1}
+
+/* toast */
+.toast{position:fixed;right:18px;bottom:84px;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#02111a;transform:translateY(14px);opacity:0;transition:all .28s;z-index:95}
+.toast.show{transform:none;opacity:1}
+
+/* animations */
+.fade-in{opacity:0;transform:translateY(10px);animation:fadeIn .6s forwards}
+@keyframes fadeIn{to{opacity:1;transform:none}}
+
+/* utilities */
+.small{font-size:13px;color:var(--muted)}
+.linkbtn{background:transparent;border:0;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px}
+</style>
+</head>
+<body>
+
+<!-- reading progress -->
+<div class="progress-wrap"><div id="progress" class="progress"></div></div>
+
+<div class="container">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">R</div>
+      <div>
+        <div class="title">BlogPribadiRyko</div>
+        <div class="subtitle">Catatan</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="new-post" class="btn">+ Tambah Catatan</button>
+      </div>
+      <button id="theme-toggle" class="btn">Tema</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-left">
+      <h1>CODING</h1>
+      <p class="small">Bahasa Pemrograman (Programming Language)
+Itu “bahasa” yang dipakai buat ngobrol sama komputer. Contohnya:
+HTML & CSS → Bikin tampilan website.
+JavaScript → Buat interaksi di website (klik tombol, animasi, game ringan).
+Python → Serba bisa, cocok buat pemula, AI, data, dan web.
+C/C++/Java → Lebih kompleks, sering buat aplikasi, game, dan sistem.</p>
+    </div>
+    <div>
+      <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=70" alt="hero" style="width:320px;border-radius:12px;object-fit:cover">
+    </div>
+  </section>
+
+  <main>
+    <section>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>CATATAN</h2>
+        <div id="count" class="small"></div>
+      </div>
+
+      <div style="margin-top:12px" class="list" id="post-list"></div>
+
+      <div id="pager" style="display:flex;gap:8px;justify-content:center;margin-top:16px"></div>
+    </section>
+
+    <aside>
+      <div class="card search">
+        <input id="search" placeholder="Cari post... (judul, isi)" />
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h4>Kategori</h4>
+        <div id="categories" class="cats"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h4>Tentang</h4>
+        <p class="small">RIKO ALDINO — JAKARTA 14 DESEMBER 2009 , PELAJAR SMKN 1 PEJAWARAN KELAS 10 JURUSAN PENGEMBANGAN PERANGKAT LUNAK DAN GIM</p>
+          <subtitle><p>Ryy?? Yess Me BrokenHome</subtitle></p>
+        <p class="small">GitHub:<a id="gh" href="#">https://blogrykoaldyno</a></p>
+      </div>
+    </aside>
+  </main>
+
+  <footer style="margin-top:28px;color:var(--muted);text-align:center;padding-bottom:40px">© <span id="year"></span> RykoAldyno — Programmer </footer>
+</div>
+
+<!-- modal reader -->
+<div id="reader" class="reader" aria-hidden="true">
+  <div class="reader-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div class="small">Reader</div>
+      <div style="display:flex;gap:8px">
+        <button id="copy-link" class="linkbtn small">Copy link</button>
+        <button id="close-reader" class="btn">Close</button>
+      </div>
+    </div>
+
+    <div id="reader-content" style="margin-top:12px"></div>
+
+    <div class="post-actions" style="margin-top:12px;justify-content:space-between">
+      <div class="small" id="reader-meta"></div>
+      <div style="display:flex;gap:8px">
+        <button id="share-twitter" class="btn small">Share</button>
+      </div>
+    </div>
+
+    <div class="comments" id="comments">
+      <h4 style="margin-top:12px">Komentar</h4>
+      <div id="comment-list"></div>
+      <input id="c-name" type="text" placeholder="Nama (public)" style="margin-top:8px"/>
+      <textarea id="c-text" placeholder="Tulis komentar..." style="margin-top:8px"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="post-comment" class="btn">Kirim Komentar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- toast & fab -->
+<div id="toast" class="toast">Done</div>
+<div id="fab" class="fab" title="Back to top">↑</div>
+
+<script>
+/* ---------------------------
+   Data (sample posts)
+   --------------------------- */
+const POSTS = [
+  { id:'p1', title:'JavaScript', category:'JAVASCRIPT', date:'2025-11-01', hero:'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1000&q=60', excerpt:'JavaScript (JS) adalah bahasa pemrograman tingkat tinggi yang berjalan di browser dan digunakan untuk membuat website interaktif.', content:`<p>JavaScript (JS) adalah bahasa pemrograman tingkat tinggi yang berjalan di browser dan digunakan untuk membuat website interaktif. Contoh:</p><pre><code>async function fetchData(){ try { const res = await fetch(url); const j = await res.json(); return j } catch(e){ console.error(e) } }</code></pre><p>Gunakan try/catch untuk error handling.</p>` },
+  { id:'p2', title:'HyperText Markup Language', category:'HTML', date:'2025-10-14', hero:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1000&q=60', excerpt:'HTML (HyperText Markup Language) adalah bahasa markup yang digunakan untuk membuat struktur atau kerangka halaman web.', content:`<p>HTML (HyperText Markup Language) adalah bahasa markup yang digunakan untuk membuat struktur atau kerangka halaman web.
+    HTML itu tulang website, tanpa HTML, website nggak punya konten.</p>` },
+  { id:'p3', title:'Hypertext Preprocessor', category:'PHP', date:'2025-09-06', hero:'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1000&q=60', excerpt:'PHP (Hypertext Preprocessor) adalah bahasa pemrograman server-side yang digunakan untuk membuat website dinamis.', content:`<p>PHP bisa mengolah data, berinteraksi dengan database, dan menghasilkan konten HTML yang dikirim ke browser.</p>` },
+  { id:'p4', title:'Cascading Style Sheets', category:'CSS', date:'2025-08-12', hero:'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1000&q=60', excerpt:'CSS (Cascading Style Sheets) adalah bahasa untuk mengatur tampilan atau style halaman web.', content:`<p>Mempercantik tampilan website → warna, font, background, border.</p>` },
+  // more sample posts for pagination demo
+  { id:'p5', title:'Programmer', category:'PROGRAMMER', date:'2025-07-05', hero:'https://picsum.photos/900/500?random=5', excerpt:'Programmer adalah orang yang menulis kode atau program komputer untuk membuat software, aplikasi, website, game, atau sistem lain.', content:`<p>Mereka pakai bahasa pemrograman untuk memberi instruksi ke komputer.
+Bisa dibilang, programmer itu “penerjemah antara manusia dan komputer”. 💻✨</p>` },
+];
+
+/* ---------------------------
+   State & utils
+   --------------------------- */
+const PAGE_SIZE = 4;
+let state = { q:'', cat:'all', page:1 };
+const yearEl = document.getElementById('year'); yearEl.textContent = new Date().getFullYear();
+const toastEl = document.getElementById('toast');
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastEl._t); toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),1400); }
+function formatRp(n){ return 'Rp'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+/* ---------------------------
+   Render categories & posts
+   --------------------------- */
+function getCategories(){ return ['All', ...Array.from(new Set(POSTS.map(p=>p.category)))]; }
+function renderCategories(){
+  const wrap = document.getElementById('categories'); wrap.innerHTML='';
+  getCategories().forEach(c=>{
+    const el = document.createElement('div'); el.className='cat' + ((state.cat===c|| (state.cat==='all' && c==='All'))?' active':''); el.textContent=c;
+    el.onclick = ()=>{ state.cat = (c==='All')? 'all' : c; state.page=1; renderList(); renderPagination(); renderCategories(); };
+    wrap.appendChild(el);
+  });
+}
+function filterPosts(){
+  let list = POSTS.slice().reverse(); // newest first
+  if(state.cat !== 'all') list = list.filter(p => p.category === state.cat);
+  if(state.q) list = list.filter(p => (p.title+p.excerpt+p.content).toLowerCase().includes(state.q.toLowerCase()));
+  return list;
+}
+function renderList(){
+  const root = document.getElementById('post-list'); root.innerHTML='';
+  const list = filterPosts();
+  const total = list.length;
+  document.getElementById('count').textContent = `${total} posts`;
+  const start = (state.page-1)*PAGE_SIZE;
+  const items = list.slice(start, start+PAGE_SIZE);
+  items.forEach(p=>{
+    const node = document.createElement('article'); node.className='post fade-in';
+    node.innerHTML = `<img class="thumb" src="${p.hero}" alt=""><div class="post-body"><h3>${p.title}</h3><div class="meta">${p.category} • ${p.date}</div><div class="excerpt">${p.excerpt}</div><div style="margin-top:10px"><button class="btn" onclick="openPost('${p.id}')">Baca</button></div></div>`;
+    root.appendChild(node);
+  });
+}
+function renderPagination(){
+  const wrap = document.getElementById('pager'); wrap.innerHTML='';
+  const pages = Math.ceil(filterPosts().length / PAGE_SIZE) || 1;
+  for(let i=1;i<=pages;i++){
+    const b = document.createElement('button'); b.className='btn small'; b.textContent=i; if(i===state.page){ b.style.fontWeight='700' }
+    b.onclick = ()=>{ state.page = i; renderList(); renderPagination(); window.scrollTo({top:140,behavior:'smooth'}); };
+    wrap.appendChild(b);
+  }
+}
+
+/* ---------------------------
+   Reader (modal) & comments
+   --------------------------- */
+function openPost(id){
+  const p = POSTS.find(x=>x.id===id); if(!p) return;
+  document.getElementById('reader-content').innerHTML = `<h2>${p.title}</h2><div class="meta">${p.category} • ${p.date}</div><img src="${p.hero}" style="margin-top:12px"/><div style="margin-top:12px">${p.content}</div>`;
+  document.getElementById('reader-meta').textContent = `${p.category} • ${p.date}`;
+  document.getElementById('reader').classList.add('show');
+  document.getElementById('reader')._postId = p.id;
+  loadComments(p.id);
+  // set hash + history
+  history.pushState({post:p.id}, '', `#${p.id}`);
+  setTimeout(()=> updateProgressInReader(), 120);
+}
+document.getElementById('close-reader').onclick = ()=>{ document.getElementById('reader').classList.remove('show'); history.pushState({}, '', window.location.pathname); }
+window.addEventListener('popstate', (e)=>{ if(!e.state || !e.state.post) document.getElementById('reader').classList.remove('show'); });
+
+function loadComments(postId){
+  const list = document.getElementById('comment-list'); list.innerHTML='';
+  const data = JSON.parse(localStorage.getItem('comments_'+postId) || '[]');
+  if(data.length===0) list.innerHTML = '<div class="small">Belum ada komentar — jadi yang pertama!</div>';
+  data.forEach(c=>{
+    const el = document.createElement('div'); el.className='comment'; el.innerHTML = `<strong>${escapeHtml(c.name)}</strong><div class="small">${c.time}</div><div style="margin-top:6px">${escapeHtml(c.text)}</div>`;
+    list.appendChild(el);
+  });
+}
+document.getElementById('post-comment').onclick = ()=>{
+  const reader = document.getElementById('reader'); const postId = reader._postId; if(!postId) return;
+  const name = (document.getElementById('c-name').value || 'Anon').trim(); const text = (document.getElementById('c-text').value || '').trim();
+  if(!text) return toast('Tulis komentar dulu');
+  const key = 'comments_'+postId; const arr = JSON.parse(localStorage.getItem(key) || '[]'); arr.unshift({name, text, time:new Date().toLocaleString()}); localStorage.setItem(key, JSON.stringify(arr));
+  document.getElementById('c-name').value=''; document.getElementById('c-text').value=''; loadComments(postId); toast('Komentar terkirim');
+};
+
+/* ---------------------------
+   Share / copy link
+   --------------------------- */
+document.getElementById('copy-link').onclick = ()=>{
+  const reader = document.getElementById('reader'); const postId = reader._postId; if(!postId) return;
+  const url = location.origin + location.pathname + '#' + postId;
+  navigator.clipboard?.writeText(url).then(()=> toast('Link disalin')).catch(()=> prompt('Copy link manual:', url));
+};
+document.getElementById('share-twitter').onclick = ()=>{
+  const reader = document.getElementById('reader'); const postId = reader._postId; if(!postId) return;
+  const p = POSTS.find(x=>x.id===postId); const text = encodeURIComponent(p.title + ' — baca di'); const url = encodeURIComponent(location.origin + location.pathname + '#' + postId);
+  window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`,'_blank');
+};
+
+/* ---------------------------
+   New post (quick local)
+   --------------------------- */
+document.getElementById('new-post').onclick = ()=>{
+  const title = prompt('Judul singkat:'); if(!title) return;
+  const cat = prompt('Kategori:','Catatan') || 'Catatan';
+  const excerpt = prompt('Ringkasan:', 'Ringkasan...') || '';
+  const hero = prompt('URL gambar hero:', 'https://picsum.photos/900/500') || 'https://picsum.photos/900/500';
+  const id = 'p' + Date.now().toString(36);
+  POSTS.unshift({id,title,category:cat,date:new Date().toISOString().slice(0,10),hero,excerpt,content:`<p>Konten kosong — edit lokal.</p>`});
+  toast('Post ditambahkan (lokal)');
+  state.page = 1; render();
+};
+
+/* ---------------------------
+   Search & hooks
+   --------------------------- */
+document.getElementById('search').addEventListener('input', (e)=>{ state.q = e.target.value; state.page = 1; render(); });
+function render(){ renderCategories(); renderList(); renderPagination(); }
+render();
+
+/* ---------------------------
+   Progress bar & fab
+   --------------------------- */
+const progress = document.getElementById('progress'); const fab = document.getElementById('fab');
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = (window.scrollY / Math.max(1,h)) * 100;
+  progress.style.width = pct + '%';
+  if(window.scrollY > 240) fab.classList.add('show'); else fab.classList.remove('show');
+});
+document.getElementById('fab').onclick = ()=> window.scrollTo({top:0,behavior:'smooth'});
+
+/* reading progress inside reader */
+function updateProgressInReader(){
+  const reader = document.getElementById('reader'); const inner = reader.querySelector('.reader-inner');
+  if(!reader.classList.contains('show')) return;
+  inner.addEventListener('scroll', ()=>{
+    const s = inner; const pct = (s.scrollTop / (s.scrollHeight - s.clientHeight)) * 100;
+    progress.style.width = pct + '%';
+  });
+}
+
+/* ---------------------------
+   Dark mode auto detect & toggle
+   --------------------------- */
+const themeBtn = document.getElementById('theme-toggle');
+function applyTheme(t){
+  if(t==='light'){ document.documentElement.style.setProperty('--bg','#f4f7fb'); document.documentElement.style.setProperty('--card','rgba(0,0,0,0.04)'); document.body.style.background='#f4f7fb'; }
+  else { document.documentElement.style.setProperty('--bg','#0b1020'); document.documentElement.style.setProperty('--card','rgba(255,255,255,0.03)'); document.body.style.background='var(--bg)'; }
+  localStorage.setItem('blog_theme', t);
+}
+themeBtn.onclick = ()=> { const cur = localStorage.getItem('blog_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); const next = cur==='light'?'dark':'light'; applyTheme(next); };
+(function initTheme(){
+  const saved = localStorage.getItem('blog_theme');
+  if(saved) applyTheme(saved); else { const prefer = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light':'dark'; applyTheme(prefer); }
+})();
+
+/* ---------------------------
+   Auto open post if hash present
+   --------------------------- */
+(function openHash(){
+  const h = location.hash.slice(1);
+  if(h){ setTimeout(()=>{ if(POSTS.find(x=>x.id===h)) openPost(h); }, 220); }
+})();
+
+/* ---------------------------
+   Utilities
+   --------------------------- */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+</script>
+</body>
+</html>
